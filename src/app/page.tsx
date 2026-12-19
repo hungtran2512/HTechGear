@@ -9,7 +9,7 @@ import {
   StoreProduct,
 } from "@/components/storefront/types";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 const PRODUCT_CARD_SELECT = {
   id: true,

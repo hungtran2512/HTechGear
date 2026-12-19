@@ -1,13 +1,12 @@
 // HTechGear Prisma Schema
-// Default: SQLite (file:./dev.db) for zero-config local Windows development.
-// To switch to PostgreSQL: change provider to "postgresql" and update DATABASE_URL in .env.
+// Configured for PostgreSQL (Vercel / Neon / Supabase / Railway).
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
