@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 64" fill="none" role="img" aria-label="HTechGear Logo">
+  <defs>
+    <linearGradient id="htg-hex-grad" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#06B6D4" />
+      <stop offset="100%" stop-color="#4F46E5" />
+    </linearGradient>
+    <linearGradient id="htg-h-grad" x1="18" y1="16" x2="46" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22D3EE" />
+      <stop offset="55%" stop-color="#06B6D4" />
+      <stop offset="100%" stop-color="#818CF8" />
+    </linearGradient>
+    <linearGradient id="htg-gear-grad" x1="158" y1="18" x2="246" y2="46" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#06B6D4" />
+      <stop offset="100%" stop-color="#4F46E5" />
+    </linearGradient>
+  </defs>
+
+  <!-- Outer Geometric Hexagon -->
+  <polygon
+    points="32,4 56,18 56,46 32,60 8,46 8,18"
+    fill="#0B1120"
+    stroke="url(#htg-hex-grad)"
+    stroke-width="2.5"
+    stroke-linejoin="round"
+  />
+
+  <!-- Inner Subtle Tech Ring -->
+  <polygon
+    points="32,10 51,21 51,43 32,54 13,43 13,21"
+    fill="none"
+    stroke="#06B6D4"
+    stroke-opacity="0.22"
+    stroke-width="1"
+  />
+
+  <!-- Circuit Traces -->
+  <path
+    d="M15 24H19M45 40H49M32 10V15M32 49V54"
+    stroke="#06B6D4"
+    stroke-width="1.5"
+    stroke-linecap="round"
+    stroke-opacity="0.65"
+  />
+  <circle cx="15" cy="24" r="1.7" fill="#22D3EE" />
+  <circle cx="49" cy="40" r="1.7" fill="#818CF8" />
+
+  <!-- Stylized Geometric Circuit H-Mark -->
+  <path
+    d="M21 19H26.5V29.2H37.5V19H43V45H37.5V34.5H26.5V45H21V19Z"
+    fill="url(#htg-h-grad)"
+  />
+  <!-- Center Circuit Node on Crossbar -->
+  <rect x="29.5" y="30" width="5" height="3.7" rx="1" fill="#0B1120" />
+  <circle cx="32" cy="31.85" r="1.35" fill="#22D3EE" />
+
+  <!-- Wordmark: HTechGear -->
+  <text
+    x="70"
+    y="40"
+    font-family="'Space Grotesk', 'Inter', system-ui, -apple-system, sans-serif"
+    font-size="27"
+    font-weight="800"
+    letter-spacing="-0.6"
+    fill="#F8FAFC"
+  >HTech<tspan fill="url(#htg-gear-grad)">Gear</tspan></text>
+
+  <!-- Subtle Tech Subtitle -->
+  <text
+    x="71"
+    y="52"
+    font-family="'Inter', system-ui, -apple-system, sans-serif"
+    font-size="8.2"
+    font-weight="600"
+    letter-spacing="2.4"
+    fill="#94A3B8"
+  >PRO GAMING &amp; TECH STORE</text>
+</svg>

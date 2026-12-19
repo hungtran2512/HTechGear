@@ -1,0 +1,265 @@
+// HTechGear Prisma Schema
+// Default: SQLite (file:./dev.db) for zero-config local Windows development.
+// To switch to PostgreSQL: change provider to "postgresql" and update DATABASE_URL in .env.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String     @id @default(cuid())
+  email        String     @unique
+  passwordHash String
+  fullName     String
+  phone        String?
+  role         String     @default("CUSTOMER") // ADMIN | STAFF | CUSTOMER
+  isDemo       Boolean    @default(false)
+  resetToken   String?    @unique
+  resetExpires DateTime?
+  createdAt    DateTime   @default(now())
+
+  addresses    Address[]
+  orders       Order[]
+  auditLogs    AuditLog[]
+
+  @@index([role])
+}
+
+model Address {
+  id            String  @id @default(cuid())
+  userId        String
+  recipientName String
+  phone         String
+  province      String
+  district      String
+  ward          String
+  street        String
+  isDefault     Boolean @default(false)
+
+  user          User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Category {
+  id            String    @id @default(cuid())
+  slug          String    @unique
+  nameVi        String
+  nameEn        String
+  descriptionVi String?
+  descriptionEn String?
+  icon          String?
+  imageUrl      String?
+  sortOrder     Int       @default(0)
+
+  products      Product[]
+
+  @@index([sortOrder])
+}
+
+model Brand {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  name        String
+  logoUrl     String?
+  description String?
+
+  products    Product[]
+}
+
+model Product {
+  id            String      @id @default(cuid())
+  sku           String      @unique
+  slug          String      @unique
+  nameVi        String
+  nameEn        String
+  brandId       String
+  categoryId    String
+  price         Int
+  salePrice     Int?
+  stock         Int         @default(0)
+  imagesJson    String      @default("[]")
+  specsJson     String      @default("{}")
+  descriptionVi String
+  descriptionEn String
+  isFeatured    Boolean     @default(false)
+  isNew         Boolean     @default(false)
+  isPromo       Boolean     @default(false)
+  isActive      Boolean     @default(true)
+  isDemo        Boolean     @default(false)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  brand         Brand       @relation(fields: [brandId], references: [id])
+  category      Category    @relation(fields: [categoryId], references: [id])
+  orderItems    OrderItem[]
+
+  @@index([categoryId])
+  @@index([brandId])
+  @@index([isActive, isFeatured])
+  @@index([isDemo])
+}
+
+model Voucher {
+  id            String    @id @default(cuid())
+  code          String    @unique
+  type          String    // PERCENT | FIXED
+  value         Int
+  minOrderValue Int       @default(0)
+  maxDiscount   Int?
+  usageLimit    Int       @default(100)
+  usedCount     Int       @default(0)
+  expiresAt     DateTime?
+  isActive      Boolean   @default(true)
+  isDemo        Boolean   @default(false)
+
+  @@index([isActive])
+}
+
+model Order {
+  id                  String               @id @default(cuid())
+  orderCode           String               @unique
+  userId              String?
+  status              String               @default("PENDING") // PENDING | CONFIRMED | PACKING | SHIPPING | DELIVERED | CANCELLED
+  subtotal            Int
+  discountAmount      Int                  @default(0)
+  shippingFee         Int                  @default(0)
+  total               Int
+  voucherCode         String?
+  paymentMethod       String               @default("COD") // COD | BANK_QR | MOMO | VNPAY | CARD
+  paymentStatus       String               @default("UNPAID") // UNPAID | SANDBOX_PENDING | SANDBOX_PAID | PAID | FAILED | REFUNDED
+  shippingProvider    String               @default("GHN") // GHN | GHTK | VIETTEL_POST
+  trackingCode        String?
+  shippingStatus      String               @default("PENDING")
+  shippingAddressJson String
+  note                String?
+  isDemo              Boolean              @default(false)
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+
+  user                User?                @relation(fields: [userId], references: [id], onDelete: SetNull)
+  items               OrderItem[]
+  paymentTransactions PaymentTransaction[]
+  shipments           Shipment[]
+
+  @@index([userId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id          String   @id @default(cuid())
+  orderId     String
+  productId   String?
+  productName String
+  sku         String
+  price       Int
+  quantity    Int
+  imageUrl    String?
+
+  order       Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product     Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+model PaymentTransaction {
+  id             String   @id @default(cuid())
+  orderId        String
+  provider       String   // COD | BANK_QR | MOMO | VNPAY | CARD
+  mode           String   @default("SANDBOX") // SANDBOX | LIVE
+  amount         Int
+  status         String   // PENDING | SANDBOX_PENDING | SANDBOX_PAID | PAID | FAILED | REFUNDED
+  transactionRef String   @unique
+  rawPayloadJson String   @default("{}")
+  createdAt      DateTime @default(now())
+
+  order          Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+}
+
+model Shipment {
+  id                String    @id @default(cuid())
+  orderId           String
+  provider          String    // GHN | GHTK | VIETTEL_POST
+  mode              String    @default("SANDBOX") // SANDBOX | LIVE
+  trackingCode      String    @unique
+  fee               Int       @default(0)
+  status            String    @default("READY_TO_PICK")
+  estimatedDelivery DateTime?
+  rawPayloadJson    String    @default("{}")
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  order             Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+}
+
+model BlogPost {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  titleVi     String
+  titleEn     String
+  excerptVi   String
+  excerptEn   String
+  contentVi   String
+  contentEn   String
+  coverImage  String?
+  category    String
+  isPublished Boolean   @default(true)
+  isDemo      Boolean   @default(false)
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([isPublished, publishedAt])
+}
+
+model Banner {
+  id         String  @id @default(cuid())
+  titleVi    String
+  titleEn    String
+  subtitleVi String?
+  subtitleEn String?
+  ctaTextVi  String?
+  ctaTextEn  String?
+  ctaLink    String  @default("/san-pham")
+  imageUrl   String
+  position   String  @default("HERO") // HERO | PROMO_1 | PROMO_2
+  sortOrder  Int     @default(0)
+  isActive   Boolean @default(true)
+
+  @@index([position, isActive, sortOrder])
+}
+
+model SiteSetting {
+  key       String   @id
+  valueJson String
+  updatedAt DateTime @updatedAt
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  actorId     String?
+  actorEmail  String
+  actorRole   String
+  action      String
+  entityType  String
+  entityId    String?
+  detailsJson String   @default("{}")
+  ipAddress   String?
+  createdAt   DateTime @default(now())
+
+  actor       User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([actorId])
+  @@index([entityType, entityId])
+  @@index([createdAt])
+}
